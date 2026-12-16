@@ -27,3 +27,5 @@
   - Git ignore/container ignore conventions established.
   - Client/server package conventions established.
   - Reference assets committed.
+
+- EM-02 — Three.js client bootstrap — Done
