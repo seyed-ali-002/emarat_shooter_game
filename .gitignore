@@ -1,0 +1,61 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Runtime / generated data
+logs/
+tmp/
+.cache/
+server-data/
+
+# Generated game assets (source/reference assets remain trackable)
+assets/generated/
+assets/build/
+assets/cache/
+public/assets/generated/
+
+# Local captures / recordings
+*.blend1
+*.bak
+*.tmp
+*.mp4.part
+*.webm.part
+
+# Test artifacts
+.pytest_cache/
+playwright-report/
+test-results/

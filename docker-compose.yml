@@ -1,0 +1,25 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: emarat-shooter-server
+    restart: unless-stopped
+    environment:
+      HOST: ${HOST:-0.0.0.0}
+      PORT: ${PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SERVER_TICK_RATE: ${SERVER_TICK_RATE:-60}
+    ports:
+      - "8000:8000"
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: emarat-shooter-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "5173:80"
