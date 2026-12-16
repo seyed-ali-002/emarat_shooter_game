@@ -1,0 +1,26 @@
+id,phase,title,owner,area,status,dependencies
+EM-01,Foundation,Project foundation,نفر ۱,shared,Planned,
+EM-02,Foundation,Three.js client bootstrap,نفر ۱,client,Planned,EM-01
+EM-03,Foundation,FastAPI server bootstrap,نفر ۲,server,Planned,EM-01
+EM-04,Foundation,Shared game model and protocol v1,نفر ۲,shared,Planned,EM-01 EM-03
+EM-05,FPS,Local FPS controller,نفر ۱,client/player,Planned,EM-02
+EM-06,FPS,Server player simulation,نفر ۲,server/player,Planned,EM-03 EM-04
+EM-07,FPS,Physics and collision foundation,نفر ۲,shared/physics,Planned,EM-05 EM-06
+EM-08,Map,Mansion reference catalog and scale plan,نفر ۱,map/reference,Planned,EM-01
+EM-09,Map,Mansion gameplay greybox,نفر ۱,client/map,Planned,EM-07 EM-08
+EM-10,Map,Map gameplay metadata and bot navigation,نفر ۲,server/map,Planned,EM-09
+EM-11,Combat,Weapon data and first-person weapon client,نفر ۱,client/weapons,Planned,EM-05
+EM-12,Combat,Authoritative weapon and damage server,نفر ۲,server/combat,Planned,EM-06 EM-04
+EM-13,Character,Character runtime and animation pipeline,نفر ۱,client/characters,Planned,EM-02 EM-05
+EM-14,Character,Character selection and loadout model,نفر ۱,client/ui/shared,Planned,EM-11 EM-12 EM-13
+EM-15,Networking,LAN WebSocket transport and session lifecycle,نفر ۲,server/network,Planned,EM-03 EM-04 EM-06
+EM-16,Networking,Client network integration and remote players,نفر ۱,client/network,Planned,EM-02 EM-04 EM-15
+EM-17,Networking,Authoritative multiplayer combat integration,نفر ۲,server/combat/network,Planned,EM-12 EM-15 EM-16
+EM-18,Match,Team Deathmatch lifecycle,نفر ۲,server/match,Planned,EM-10 EM-17
+EM-19,UI,HUD and match interface,نفر ۱,client/ui,Planned,EM-14 EM-16 EM-18
+EM-20,AI,Bots and combat behavior,نفر ۲,server/bots,Planned,EM-10 EM-12 EM-18
+EM-21,Map,Game-ready mansion asset pipeline,نفر ۱,assets/map,Planned,EM-08 EM-09 EM-10
+EM-22,Audio,Weapons footsteps and mansion audio,نفر ۱,client/audio,Planned,EM-11 EM-13 EM-21
+EM-23,Integration,LAN lobby main menu and settings,نفر ۱,client/ui/network,Planned,EM-15 EM-18 EM-19
+EM-24,Optimization,Client/server profiling and optimization,نفر ۲,cross-cutting,Planned,EM-21 EM-20 EM-23
+EM-25,Release,End-to-end MVP hardening and release,نفر ۱,cross-cutting,Planned,EM-22 EM-23 EM-24
