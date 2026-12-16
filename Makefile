@@ -1,21 +1,25 @@
 SHELL := /bin/bash
 
-.PHONY: help install dev client server build up down restart logs clean status check
+.PHONY: help env install dev client server build up down restart logs clean status check docker-check
+
+env:
+	@test -f .env || cp .env.example .env
 
 help:
 	@echo "Emarat Shooter - available commands:"
-	@echo "  make install   Install client dependencies"
-	@echo "  make dev       Start Vite development server"
-	@echo "  make server    Start FastAPI development server"
-	@echo "  make client    Start Vite development server"
-	@echo "  make build     Build client"
-	@echo "  make up        Build and start Docker services"
-	@echo "  make down      Stop Docker services"
-	@echo "  make restart   Restart Docker services"
-	@echo "  make logs      Follow Docker logs"
-	@echo "  make status    Show Docker service status"
-	@echo "  make check     Run basic project checks"
-	@echo "  make clean     Remove local build/cache artifacts"
+	@echo "  make env          Create local .env from .env.example"
+	@echo "  make install      Install client dependencies"
+	@echo "  make client       Start Vite development server"
+	@echo "  make server       Start FastAPI development server"
+	@echo "  make build        Build client"
+	@echo "  make up           Build and start Docker services"
+	@echo "  make down         Stop Docker services"
+	@echo "  make restart      Restart Docker services"
+	@echo "  make logs         Follow Docker logs"
+	@echo "  make status       Show Docker service status"
+	@echo "  make check        Run foundation checks"
+	@echo "  make docker-check Validate Docker Compose configuration"
+	@echo "  make clean        Remove local build/cache artifacts"
 
 install:
 	npm install
@@ -50,6 +54,10 @@ status:
 check:
 	python3 -m compileall -q src/server
 	npm run typecheck
+	docker compose config -q
+
+docker-check:
+	docker compose config -q
 
 clean:
 	rm -rf dist .vite coverage .pytest_cache

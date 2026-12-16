@@ -1,5 +1,5 @@
 id,phase,title,owner,area,status,dependencies
-EM-01,Foundation,Project foundation,سید,shared,Planned,
+EM-01,Foundation,Project foundation,سید,shared,Done,
 EM-02,Foundation,Three.js client bootstrap,سید,client,Planned,EM-01
 EM-03,Foundation,FastAPI server bootstrap,خلوصی,server,Planned,EM-01
 EM-04,Foundation,Shared game model and protocol v1,خلوصی,shared,Planned,EM-01 EM-03

@@ -16,3 +16,14 @@
 | خلوصی | Server / Networking / Combat | EM-03, EM-04, EM-06, EM-07, EM-12, EM-15, EM-17, EM-18 |
 | ابولفضل | Mansion / Characters / Audio | EM-08, EM-09, EM-13, EM-21, EM-22 |
 | فقیه | AI / Gameplay Infrastructure / Performance | EM-10, EM-20, EM-24 |
+
+## Completed
+
+- EM-01 — Project Foundation: Done
+  - Repository structure established.
+  - Docker and Docker Compose foundation established.
+  - Makefile and development commands established.
+  - Environment conventions documented.
+  - Git ignore/container ignore conventions established.
+  - Client/server package conventions established.
+  - Reference assets committed.
