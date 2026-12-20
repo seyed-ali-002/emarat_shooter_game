@@ -1,106 +1,137 @@
 # Emarat Shooter Game — Development Roadmap
 
-## Phase 0 — Project Foundation
+The project is a browser FPS with a dedicated Blender DCC pipeline. Blender is used for production-quality maps, environments, characters and weapons; Three.js is the runtime renderer; FastAPI is the authoritative multiplayer backend.
+
+## Phase 0 — Foundation & DCC Toolchain
+
 - Repository and directory structure.
-- SRS, architecture and roadmap.
-- TypeScript/Vite client scaffold.
+- SRS, architecture and task management.
+- Vite + TypeScript client scaffold.
 - FastAPI server scaffold.
 - Shared protocol/types.
-- Development commands and environment documentation.
+- Docker/Make development workflow.
+- Blender 5.3.1 local toolchain.
+- Blender MCP installation and Codex integration.
+- Standard Blender source/runtime asset directories.
 
-Exit: client and server boot independently.
+**Exit:** client/server boot, Blender launches through the project tooling, and MCP can inspect/control a live Blender scene.
 
-## Phase 1 — Three.js FPS Prototype
-- Renderer and scene.
-- Pointer Lock.
-- FPS camera.
-- WASD movement.
-- Jump/crouch/sprint.
-- Collision/controller.
-- Test arena.
-- Debug HUD.
+## Phase 1 — Reference & Gameplay Blockout
 
-Exit: stable single-player movement at target FPS.
+- Catalog mansion photos/video.
+- Extract and annotate useful frames.
+- Establish metric scale.
+- Build the mansion greybox in Blender.
+- Define rooms, doors, stairs and traversal boundaries.
+- Define combat lanes, cover and spawn candidates.
+- Validate the greybox in Three.js.
 
-## Phase 2 — Mansion Reference & Greybox
-- Add supplied photos/video under assets/reference.
-- Extract frames when needed.
-- Build greybox from reference.
-- Define playable boundaries, spawns, combat lanes and cover.
-- Define navigation data.
-- Decide photogrammetry versus manual reconstruction per area.
+**Exit:** the complete mansion is playable as a low-detail TDM blockout.
 
-Exit: complete greybox supports a TDM round.
+## Phase 2 — FPS Runtime Foundation
 
-## Phase 3 — Game-ready Mansion Asset
-- Reconstruction.
+- Three.js game loop/render pipeline.
+- Pointer Lock and FPS camera.
+- WASD movement, sprint, crouch and jump.
+- Gravity and collision/controller layer.
+- Server-side player simulation.
+- Shared input/state contracts.
+
+**Exit:** local movement is stable and the client/server player model is ready for multiplayer.
+
+## Phase 3 — Environment Production in Blender
+
+- Modular mansion modeling.
+- High-poly detail where useful.
+- Low-poly runtime meshes.
+- UV layout.
+- PBR materials.
+- Baked normal/AO/detail maps.
+- Separate collision meshes.
+- LOD hierarchy.
+- Lighting/reference pass.
+- GLB runtime exports.
+
+**Exit:** production-quality mansion is integrated in Three.js without breaking gameplay traversal.
+
+## Phase 4 — Character Production in Blender
+
+- Operator modeling and cleanup.
 - Retopology/optimization.
-- UV/material pass.
-- Collision mesh.
-- LODs.
-- Lighting.
-- Performance profiling.
-- GLB/GLTF runtime package.
+- UV/PBR materials.
+- Rigging and skinning.
+- Weapon sockets.
+- Idle/walk/run/sprint/crouch/jump/fire/reload/hit/death animations.
+- LODs and runtime export.
+- Three.js character loader and animation state machine.
 
-Exit: visually coherent mansion at target performance.
+**Exit:** at least two production-ready operators can spawn, animate and hold the game's weapons.
 
-## Phase 4 — Weapons & Combat
-- Weapon data model.
-- Assault rifle and pistol.
-- Hitscan.
-- Recoil and reload.
-- Damage/death.
-- Hit effects.
-- Weapon audio.
-- Character animations.
+## Phase 5 — Weapon Production & Combat
 
-Exit: deterministic enough combat for networking.
+- Blender rifle and pistol production assets.
+- First-person presentation meshes.
+- Muzzle/magazine/attachment sockets.
+- Weapon materials and animation clips.
+- Data-driven weapon schema.
+- Fire/reload/switch/ADS/recoil/sway.
+- Server fire-rate/ammo/hit/damage authority.
+- Impact/muzzle effects and audio hooks.
 
-## Phase 5 — Authoritative LAN Multiplayer
-- WebSocket protocol.
-- Lobby.
-- Connect/disconnect.
-- Server tick.
+**Exit:** production-quality rifle and pistol work end-to-end in an authoritative combat loop.
+
+## Phase 6 — Authoritative LAN Multiplayer
+
+- WebSocket transport.
+- Lobby/session lifecycle.
 - Input snapshots.
-- Authoritative state.
+- Server tick and authoritative state.
 - Remote interpolation.
+- Prediction/reconciliation hooks.
 - Damage/score authority.
-- Respawn.
-- LAN configuration.
+- Respawn and disconnect handling.
 
-Exit: stable LAN TDM with multiple clients.
+**Exit:** multiple browsers can play the mansion over LAN with synchronized player state.
 
-## Phase 6 — Bots & Match Systems
-- Bot navigation/perception/combat.
-- Team balancing.
+## Phase 7 — Bots & Match Systems
+
+- Navigation data derived from the Blender map.
+- Bot perception and combat.
+- Team assignment.
 - TDM rules.
-- Scoreboard.
-- Kill feed.
-- Match timer.
-- Start/end flow.
+- Spawn/respawn.
+- Scoreboard and kill feed.
+- Match timer/start/end flow.
 
-Exit: complete TDM from lobby to result.
+**Exit:** a complete TDM match works from lobby to result with human players and bots.
 
-## Phase 7 — Character & Loadout
-- Operator selection.
-- Cosmetic slots.
-- Primary/secondary selection.
-- Tactical/lethal items.
-- Loadout UI.
-- Local preference persistence.
+## Phase 8 — UI, Audio & Presentation
 
-Exit: player can select and spawn with a chosen loadout.
+- Character/loadout selection.
+- Main menu and LAN lobby.
+- HUD and diagnostics.
+- Weapon, footstep and mansion audio.
+- Positional audio.
+- VFX and hit feedback.
+- Lighting/presentation polish.
 
-## Phase 8 — Polish & Optimization
-- Audio, animation, lighting and VFX pass.
-- UI polish.
-- Network diagnostics.
-- Performance settings.
-- Memory profiling.
-- Asset compression.
-- Error handling.
+**Exit:** the vertical slice is understandable and presentable without debug tooling.
 
-Exit: stable vertical slice for external playtesting.
+## Phase 9 — Optimization & Release Hardening
 
-## Phase 9 — Expansion
-Additional operators, weapons/attachments, Search & Destroy, Domination, Killcam, Replay, Spectator, advanced AI, destruction, weather/day-night and internet multiplayer.
+- Blender asset budgets and validation.
+- Texture compression and sizing.
+- GLB optimization.
+- LOD/culling/instancing review.
+- Client GPU/CPU profiling.
+- Server tick/network profiling.
+- Memory and loading-time profiling.
+- Error/reconnect handling.
+- Clean-checkout Docker verification.
+- LAN two-player acceptance.
+
+**Exit:** reproducible MVP release at target performance.
+
+## Phase 10 — Expansion
+
+Additional operators, weapons/attachments, Search & Destroy, Domination, Free For All, advanced AI, destruction, weather/day-night, spectator/replay and internet multiplayer.

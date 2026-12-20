@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help env install dev client server build up down restart logs clean status check docker-check
+.PHONY: help env install dev client server build up down restart logs clean status check docker-check blender-setup blender
 
 env:
 	@test -f .env || cp .env.example .env
@@ -20,6 +20,8 @@ help:
 	@echo "  make check        Run foundation checks"
 	@echo "  make docker-check Validate Docker Compose configuration"
 	@echo "  make clean        Remove local build/cache artifacts"
+	@echo "  make blender-setup Install/update Blender MCP toolchain"
+	@echo "  make blender      Launch Blender with MCP bridge"
 
 install:
 	npm install
@@ -62,3 +64,9 @@ docker-check:
 clean:
 	rm -rf dist .vite coverage .pytest_cache
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+
+blender-setup:
+	./scripts/blender/setup_mcp.sh
+
+blender:
+	./scripts/blender/start.sh

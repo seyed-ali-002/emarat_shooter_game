@@ -59,3 +59,8 @@ public/assets/generated/
 .pytest_cache/
 playwright-report/
 test-results/
+
+# Blender MCP local installation
+/tools/blender-mcp/.venv/
+/tools/blender-mcp/upstream/
+/tools/blender-mcp/*.log

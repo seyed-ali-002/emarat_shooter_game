@@ -1,123 +1,160 @@
 # Emarat Shooter Game
 
-Browser-based 3D LAN FPS inspired by modern military shooters, built with Three.js and a server-authoritative FastAPI backend.
+Browser-based 3D LAN FPS inspired by modern military shooters. The project combines **Three.js** for the browser runtime, **FastAPI/WebSocket** for authoritative multiplayer, and **Blender 5.3.1** for production-quality maps, environments, characters and weapons.
 
 ## Project Direction
 
-The first playable vertical slice is centered on a small mansion map reconstructed from supplied photo/video references.
+The first playable vertical slice is a small mansion reconstructed from supplied photo/video references. The mansion, operators and weapons are authored in Blender and exported as optimized GLB/GLTF assets for the browser.
 
 ## Core Stack
 
+- DCC / 3D production: Blender 5.3.1
+- DCC automation: Blender MCP
 - Client: TypeScript, Vite, Three.js, Rapier
 - Server: Python 3.12, FastAPI, WebSocket
 - Runtime assets: GLB/GLTF
-- Deployment/development: Docker Compose
-- Local automation: Makefile
+- Development/deployment: Docker Compose
+- Automation: Makefile + project scripts
+
+## Architecture
+
+```text
+References
+    ↓
+Blender 5.3.1 + MCP
+    ↓ GLB/GLTF
+Three.js Client  ⇄  FastAPI/WebSocket Server
+    ↓                    ↓
+Rendering/UI          Authority/Match/Bots
+```
+
+Blender is an authoring tool, not a production runtime dependency.
 
 ## Repository Structure
 
 ```text
 assets/
-├── characters/       # Runtime-ready character assets
-├── maps/             # Runtime-ready map assets
-├── reference/        # Supplied/reference media
-└── weapons/          # Runtime-ready weapon assets
+├── reference/          # supplied photos, videos and visual references
+├── blender/            # editable Blender source scenes
+│   ├── mansion/
+│   ├── characters/
+│   ├── weapons/
+│   └── shared/
+├── maps/               # validated runtime map GLB/GLTF
+├── characters/         # validated runtime character GLB/GLTF
+├── weapons/            # validated runtime weapon GLB/GLTF
+└── generated/          # ignored renders/bakes/cache
 
-docs/                 # SRS, architecture, roadmap and task management
-public/               # Static browser assets
-scripts/              # Project automation scripts
+docs/
+├── SRS.md
+├── ARCHITECTURE.md
+├── ROADMAP.md
+├── BLENDER_PIPELINE.md
+├── DEVELOPMENT.md
+└── task-management/
+
+scripts/blender/        # Blender + MCP setup and launcher
+tools/blender-mcp/      # local MCP installation (ignored)
 src/
-├── client/           # Three.js browser client
-├── server/           # FastAPI authoritative server
-└── shared/           # Shared protocol/types/constants
-
-tests/                # Client/server/shared test areas
+├── client/             # Three.js browser runtime
+├── server/             # FastAPI authoritative server
+└── shared/             # shared protocol/types/constants
 ```
 
 ## Requirements
 
 - Docker + Docker Compose
 - Make
-- Node.js 22+ and npm 10+ for native client development
-- Python 3.12+ for native server development
+- Node.js 22+ / npm 10+
+- Python 3.12+
+- Blender 5.3.1 at `/mnt/1CEC9AE6EC9ABA0A/Blender/blender-5.3.1-linux-x64`
 
-## Quick Start — Docker
+## Quick Start — Game
 
 ```bash
 cp .env.example .env
 make up
 ```
 
-Then open:
+Client: `http://localhost:5173`
 
-- Client: `http://localhost:5173`
-- Server health: `http://localhost:8000/health`
+Server health: `http://localhost:8000/health`
 
-For LAN access, use the host machine's LAN IP instead of `localhost`.
+For LAN play, use the host machine's LAN IP instead of `localhost`.
 
-Stop services:
+## Blender Setup
 
-```bash
-make down
-```
-
-Follow logs:
+Install/update the pinned Blender MCP toolchain:
 
 ```bash
-make logs
+./scripts/blender/setup_mcp.sh
 ```
+
+Start Blender with the MCP bridge:
+
+```bash
+./scripts/blender/start.sh
+```
+
+The bridge exposes the Blender add-on on `127.0.0.1:9876`. Codex is configured locally to launch the MCP server from the project's isolated Python 3.12 environment.
+
+## Asset Workflow
+
+```text
+Reference
+  ↓
+Blender Greybox
+  ↓
+Gameplay Review
+  ↓
+Production Modeling
+  ↓
+UV + PBR + Baking
+  ↓
+Collision + LOD
+  ↓
+GLB Export
+  ↓
+Three.js Validation
+  ↓
+Runtime
+```
+
+The same pipeline is used for the mansion, characters and weapons, with character rigging/animation and first-person weapon presentation added where applicable.
 
 ## Native Development
 
-Install client dependencies:
-
 ```bash
 make install
-```
-
-Start the client:
-
-```bash
 make client
 ```
 
-Start the server in another terminal:
+In another terminal:
 
 ```bash
 make server
 ```
 
-Basic checks:
+Checks:
 
 ```bash
 make check
 ```
 
-## Development Docker Stack
-
-For hot-reload development inside containers:
+## Docker Development
 
 ```bash
 docker compose -f docker-compose.dev.yml up
 ```
 
-## Environment
-
-Copy `.env.example` to `.env`. Do not commit `.env` or other local secrets.
-
-## Reference Assets
-
-The current `assets/reference/` directory contains the supplied character and weapon references. Mansion/map references will be added as they are provided.
-
-Do not commit third-party material unless its license or permission allows redistribution.
-
 ## Planned MVP
 
-One mansion map, two operators, one assault rifle, one pistol, bots, Team Deathmatch, LAN multiplayer and a complete browser FPS gameplay loop.
+One production-quality mansion, two operators, one assault rifle, one pistol, bots, Team Deathmatch, LAN multiplayer and a complete browser FPS gameplay loop.
 
 ## Documentation
 
-- `docs/SRS.md` — software requirements specification
-- `docs/ARCHITECTURE.md` — repository and runtime architecture
-- `docs/ROADMAP.md` — development phases and exit criteria
+- `docs/SRS.md` — requirements
+- `docs/ARCHITECTURE.md` — runtime and asset architecture
+- `docs/BLENDER_PIPELINE.md` — Blender production workflow
+- `docs/ROADMAP.md` — production phases and exit criteria
 - `docs/task-management/TASK-PLAN.md` — implementation tasks and ownership

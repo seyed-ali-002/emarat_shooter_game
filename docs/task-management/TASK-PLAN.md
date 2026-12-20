@@ -1,484 +1,186 @@
-# Emarat Shooter — Implementation Task Plan
+# Emarat Shooter — Blender-Centered Implementation Task Plan
 
-این سند برنامه اجرایی پروژه است. Taskها عمداً نه در حد «ساخت بازی» کلی هستند و نه آن‌قدر ریز که هر Task چند ساعت کار مدیریتی ایجاد کند. هر Task یک واحد قابل اجرا، review و commit است.
+این سند ترتیب اجرایی پروژه را مشخص می‌کند. Blender اکنون بخشی از معماری تولید محتواست و Taskهای map/character/weapon باید از pipeline آن عبور کنند.
 
 ## قواعد
 
 - هر Task یک Owner اصلی دارد.
-- هر Task یک Area مشخص دارد.
-- Dependencyها ترتیب واقعی پیاده‌سازی را تعیین می‌کنند.
-- Task فقط وقتی Ready است که همه dependencyهای مستقیم آن Done باشند.
-- نفر دوم در Taskهای دارای contract، input/review می‌دهد اما Owner دوگانه ایجاد نمی‌شود.
-- این سند زمان‌بندی چند هفته‌ای نیست؛ فقط ترتیب و وابستگی را مشخص می‌کند.
+- Dependencyها ترتیب واقعی اجرا را تعیین می‌کنند.
+- Taskهای Blender ابتدا source asset را می‌سازند؛ runtime integration بعد از validation انجام می‌شود.
+- `.blend` منبع قابل ویرایش است و GLB/GLTF خروجی runtime است.
+- gameplay authority داخل Blender قرار نمی‌گیرد.
+- هر asset production باید قبل از integration از Gateهای visual/scale/collision/LOD عبور کند.
 
-## Phase 0 — Foundation
+## Phase 0 — Foundation & DCC Toolchain
 
 ### EM-01 — Project Foundation
 - Owner: سید
-- Area: shared/repository
 - Dependencies: None
-- Scope:
-  - ساخت ساختار client/server/shared
-  - تعریف conventions مربوط به env و packageها
-  - جداسازی assets/reference/generated files
-  - تعریف commandهای پایه development
-- Output: skeleton قابل استفاده برای هر دو نفر
-- Acceptance: هر دو نفر بتوانند بدون تغییر ساختار پروژه کار خود را شروع کنند.
+- ساختار repository، env، Docker، Make و asset separation.
+- Acceptance: client/server مستقل boot شوند.
 
 ### EM-02 — Three.js Client Bootstrap
 - Owner: سید
-- Area: client
 - Dependencies: EM-01
-- Scope:
-  - Vite + TypeScript + Three.js
-  - Game / Renderer / Scene / Camera / GameLoop
-  - Asset Loader abstraction
-  - Debug mode
-  - minimal render scene
-- Output: browser client
-- Acceptance: scene بدون خطا render شود و resize/game loop درست کار کند.
+- Vite/TS/Three.js، Game/Renderer/Scene/Camera/GameLoop، Asset Loader و Debug.
+- Acceptance: scene و resize/game loop بدون خطا.
 
 ### EM-03 — FastAPI Server Bootstrap
 - Owner: خلوصی
-- Area: server
 - Dependencies: EM-01
-- Scope:
-  - FastAPI configuration
-  - health endpoint
-  - structured logging
-  - lifecycle
-  - fixed tick abstraction
-  - player/session registry اولیه
-- Output: server پایه
-- Acceptance: server اجرا شود و tick loop مستقل از gameplay کار کند.
+- FastAPI، health، logging، lifecycle و tick abstraction.
 
 ### EM-04 — Shared Game Model & Network Protocol v1
 - Owner: خلوصی
-- Area: shared/protocol
 - Dependencies: EM-01, EM-03
-- Scope:
-  - Player/Team/Match IDs
-  - Player State / Match State
-  - Input / Snapshot / Event envelopes
-  - protocol version
-  - authoritative/client-owned fields
-- Output: قرارداد مشترک client/server
-- Acceptance: client و server یک schema معتبر و یکسان داشته باشند.
+- Player/Team/Match IDs، input/snapshot/event envelopes و protocol version.
 
-## Phase 1 — FPS Core
-
-### EM-05 — Local FPS Controller
+### EM-26 — Blender DCC & MCP Toolchain
 - Owner: سید
-- Area: client/player
-- Dependencies: EM-02
-- Scope:
-  - Pointer Lock
-  - mouse look
-  - WASD
-  - sprint
-  - crouch
-  - jump
-  - gravity
-  - movement state
-- Output: FPS controller
-- Acceptance: بازیکن در test scene طبیعی حرکت و نگاه کند.
+- Dependencies: EM-01
+- Blender 5.3.1 integration، pinned Blender MCP، addon bridge، Codex MCP config، setup/start scripts، source/runtime asset directories.
+- Acceptance: MCP بتواند scene زنده Blender را inspect و modify کند.
 
-### EM-06 — Server Player Simulation
-- Owner: خلوصی
-- Area: server/player
-- Dependencies: EM-03, EM-04
-- Scope:
-  - authoritative player state
-  - movement intent
-  - input validation
-  - server position/velocity
-  - authoritative snapshots
-- Output: server-side player simulation
-- Acceptance: چند player از input شبیه‌سازی شوند و input نامعتبر reject شود.
-
-### EM-07 — Physics & Collision Foundation
-- Owner: خلوصی
-- Area: shared/physics
-- Dependencies: EM-05, EM-06
-- Scope:
-  - Rapier یا physics layer نهایی
-  - player capsule
-  - static collision
-  - collision categories
-  - map collision contract
-- Output: physics پایه
-- Acceptance: player از wall عبور نکند و client/server collision assumptions یکسان باشند.
-
-## Phase 2 — Mansion
+## Phase 1 — Reference & Mansion Blockout
 
 ### EM-08 — Mansion Reference Catalog & Scale Plan
 - Owner: ابولفضل
-- Area: map/reference
-- Dependencies: EM-01
-- Scope:
-  - دریافت عکس/ویدیوهای عمارت
-  - استخراج frameهای مهم
-  - دسته‌بندی فضاها
-  - reference index
-  - اندازه‌گذاری اولیه
-  - ثبت uncertaintyها
-- Output: reference package
-- Acceptance: اتاق‌ها، مسیرها، ورودی‌ها، پله‌ها، coverها و اندازه‌های قابل اتکا مشخص باشند.
+- Dependencies: EM-26
+- catalog عکس/ویدیو، frame extraction، measurement، room index و uncertainty log.
+- Acceptance: reference package قابل مدل‌سازی باشد.
 
-### EM-09 — Mansion Gameplay Greybox
+### EM-09 — Mansion Blender Gameplay Greybox
 - Owner: ابولفضل
-- Area: client/map
-- Dependencies: EM-07, EM-08
-- Scope:
-  - floor/wall/room
-  - door/stair
-  - major cover
-  - spawn candidates
-  - combat zones
-  - traversal/sightline validation
-- Output: greybox کامل
-- Acceptance: map کاملاً قابل traversal باشد و مسیرهای combat مشخص باشند.
+- Dependencies: EM-07, EM-08, EM-26
+- greybox کامل در Blender، اتاق‌ها، درها، پله، cover، spawn، sightline و traversal.
+- Acceptance: map برای TDM traversal-ready باشد.
 
 ### EM-10 — Map Gameplay Metadata & Bot Navigation
 - Owner: فقیه
-- Area: server/map
 - Dependencies: EM-09
-- Scope:
-  - team spawn
-  - choke points
-  - cover nodes
-  - combat zones
-  - navigation graph
-  - map bounds
-- Output: authoritative map metadata
-- Acceptance: server بتواند spawn و navigation را برای bot و validation ارائه کند.
+- spawn، choke، cover، combat zone، bounds و navigation graph.
 
-## Phase 3 — Combat & Characters
+## Phase 2 — FPS Runtime Foundation
 
-### EM-11 — Weapon Data & First-Person Weapon Client
+### EM-05 — Local FPS Controller
 - Owner: سید
-- Area: client/weapons
-- Dependencies: EM-05
-- Scope:
-  - data-driven weapon schema
-  - Rifle
-  - Pistol
-  - fire/reload/switch states
-  - ADS
-  - recoil
-  - sway
-  - muzzle effects
-  - crosshair hooks
-- Output: weapon client system
-- Acceptance: دو weapon بدون hard-code شدن داخل Player Controller کار کنند.
+- Dependencies: EM-02
+- Pointer Lock، mouse look، WASD، sprint، crouch، jump، gravity و movement state.
 
-### EM-12 — Authoritative Weapon & Damage Server
+### EM-06 — Server Player Simulation
 - Owner: خلوصی
-- Area: server/combat
-- Dependencies: EM-06, EM-04
-- Scope:
-  - weapon definitions
-  - fire-rate validation
-  - ammo validation
-  - hit detection
-  - damage calculation
-  - health/death
-  - authoritative combat events
-- Output: server combat authority
-- Acceptance: فقط server بتواند damage/death ایجاد کند.
+- Dependencies: EM-03, EM-04
+- authoritative player state، input validation، position/velocity و snapshots.
 
-### EM-13 — Character Runtime & Animation Pipeline
+### EM-07 — Physics & Collision Foundation
+- Owner: خلوصی
+- Dependencies: EM-05, EM-06
+- Rapier/physics layer، capsule، static collision و map collision contract.
+
+## Phase 3 — Environment Production
+
+### EM-21 — Mansion Production Asset Pipeline
 - Owner: ابولفضل
-- Area: client/characters
-- Dependencies: EM-02, EM-05
-- Scope:
-  - GLB character loader
-  - animation state mapping
-  - idle/walk/run/sprint/crouch/jump/death
-  - placeholder/custom character support
-  - weapon mount points
-- Output: character runtime
-- Acceptance: GLB character بدون تغییر gameplay code قابل جایگزینی باشد.
+- Dependencies: EM-08, EM-09, EM-10, EM-26
+- production modeling، modular kit، high/low poly، UV، PBR، baking، collision، LOD، lighting و GLB export.
+- Acceptance: mansion production asset با performance budget وارد runtime شود.
+
+## Phase 4 — Character Production
+
+### EM-13 — Character Blender Production & Runtime Pipeline
+- Owner: ابولفضل
+- Dependencies: EM-02, EM-05, EM-26
+- modeling، retopology، UV/PBR، rig، skinning، weapon sockets، animation actions، LOD و GLB export؛ سپس loader/state mapping در Three.js.
+- Acceptance: حداقل دو operator قابل spawn و animation باشند.
 
 ### EM-14 — Character Selection & Loadout Model
 - Owner: سید
-- Area: client/ui/shared
 - Dependencies: EM-11, EM-12, EM-13
-- Scope:
-  - character preview/selection
-  - primary/secondary loadout
-  - local validation
-  - selection intent
-  - server validation contract با نفر ۲
-- Output: stable character/loadout contract
-- Acceptance: selection معتبر پذیرفته و selection نامعتبر reject شود.
+- preview/selection، primary/secondary، local validation و server validation contract.
 
-## Phase 4 — LAN Multiplayer
+## Phase 5 — Weapon Production & Combat
+
+### EM-11 — Weapon Data & First-Person Weapon Client
+- Owner: سید
+- Dependencies: EM-05, EM-26
+- data-driven schema، rifle/pistol، fire/reload/switch، ADS، recoil، sway و visual hooks.
+
+### EM-12 — Authoritative Weapon & Damage Server
+- Owner: خلوصی
+- Dependencies: EM-06, EM-04
+- weapon definitions، fire-rate/ammo validation، hit detection، damage، health/death و combat events.
+
+### EM-22 — Weapon Production & Audio Integration
+- Owner: ابولفضل
+- Dependencies: EM-11, EM-13, EM-21
+- Blender rifle/pistol assets، first-person presentation، muzzle/magazine sockets، animation hooks، weapon/footstep/mansion audio.
+- Acceptance: visual/audio weapon package runtime-ready باشد.
+
+## Phase 6 — Authoritative LAN Multiplayer
 
 ### EM-15 — LAN WebSocket Transport & Session Lifecycle
 - Owner: خلوصی
-- Area: server/network
 - Dependencies: EM-03, EM-04, EM-06
-- Scope:
-  - WebSocket handshake
-  - player join/leave
-  - connection IDs
-  - input ingestion
-  - snapshot/event broadcast
-  - tick sequence
-  - server time
-  - disconnect handling
-- Output: LAN transport
-- Acceptance: حداقل دو browser client به یک server متصل شوند.
+- handshake، join/leave، input ingestion، snapshots/events، server time و disconnect.
 
 ### EM-16 — Client Network Integration & Remote Players
 - Owner: سید
-- Area: client/network
 - Dependencies: EM-02, EM-04, EM-15
-- Scope:
-  - Network Manager
-  - message validation
-  - local input sending
-  - remote player interpolation
-  - prediction/reconciliation hooks
-- Output: multiplayer client
-- Acceptance: دو client حرکت یکدیگر را ببینند و local input responsive بماند.
+- Network Manager، validation، input sending، interpolation و prediction/reconciliation hooks.
 
 ### EM-17 — Authoritative Multiplayer Combat Integration
 - Owner: خلوصی
-- Area: server/combat/network
 - Dependencies: EM-12, EM-15, EM-16
-- Scope:
-  - fire request در server tick
-  - hit/damage/death events
-  - health/ammo synchronization
-  - sequence numbers
-  - duplicate request protection
-- Output: multiplayer combat
-- Acceptance: دو player در LAN به یکدیگر شلیک کنند و server تصمیم نهایی را بگیرد.
-
-## Phase 5 — TDM / UI / AI
+- combat events، hit confirmation، death/respawn، score authority.
 
 ### EM-18 — Team Deathmatch Lifecycle
 - Owner: خلوصی
-- Area: server/match
 - Dependencies: EM-10, EM-17
-- Scope:
-  - lobby
-  - ready
-  - warmup
-  - countdown
-  - playing
-  - results
-  - team assignment
-  - spawn/respawn
-  - score
-  - timer
-  - match reset
-- Output: TDM state machine
-- Acceptance: match کامل start/end/restart شود.
+- teams، timer، score limit، spawn/respawn، start/end state.
 
-### EM-19 — HUD & Match Interface
-- Owner: سید
-- Area: client/ui
-- Dependencies: EM-14, EM-16, EM-18
-- Scope:
-  - crosshair
-  - health
-  - ammo
-  - weapon
-  - team score
-  - timer
-  - kill feed
-  - scoreboard
-  - damage direction
-  - respawn/results
-- Output: gameplay HUD
-- Acceptance: HUD با authoritative state هماهنگ باشد.
+## Phase 7 — Bots & Match Systems
 
 ### EM-20 — Bots & Combat Behavior
 - Owner: فقیه
-- Area: server/bots
 - Dependencies: EM-10, EM-12, EM-18
-- Scope:
-  - bot lifecycle
-  - state machine
-  - navigation
-  - target selection
-  - vision
-  - attack
-  - reload
-  - cover
-  - retreat
-  - difficulty
-- Output: playable bots
-- Acceptance: botها در Mansion حرکت و combat کنند و در TDM شرکت کنند.
+- navigation، perception، aim، fire/reload، team behavior و respawn.
 
-## Phase 6 — Final Mansion & Audio
+### EM-19 — HUD & Match Interface
+- Owner: سید
+- Dependencies: EM-14, EM-16, EM-18
+- crosshair، health، ammo، weapon، score، timer، kill feed، scoreboard، damage direction و results.
 
-### EM-21 — Game-ready Mansion Asset Pipeline
-- Owner: ابولفضل
-- Area: assets/map
-- Dependencies: EM-08, EM-09, EM-10
-- Scope:
-  - source mesh/photogrammetry در صورت مناسب بودن
-  - cleanup
-  - retopology
-  - UV
-  - PBR materials
-  - GLB/GLTF
-  - collision mesh
-  - LOD
-  - texture optimization
-- Output: final game-ready Mansion
-- Acceptance: asset با greybox منطبق باشد، در browser load شود و budget مشخص داشته باشد.
-
-### EM-22 — Weapons / Footsteps / Mansion Audio
-- Owner: ابولفضل
-- Area: client/audio
-- Dependencies: EM-11, EM-13, EM-21
-- Scope:
-  - Audio Manager
-  - positional audio
-  - weapon/reload/impact
-  - footsteps
-  - ambience
-  - spatial mansion zones
-  - volume categories
-  - browser audio unlock
-- Output: gameplay audio
-- Acceptance: audio spatialized و قابل کنترل باشد و startup را block نکند.
-
-## Phase 7 — Product Flow
+## Phase 8 — Menu, Lobby & Presentation
 
 ### EM-23 — LAN Lobby, Main Menu & Settings
 - Owner: سید
-- Area: client/ui/network
 - Dependencies: EM-15, EM-18, EM-19
-- Scope:
-  - main menu
-  - Play
-  - host/join LAN
-  - player list
-  - character/loadout entry
-  - controls
-  - graphics
-  - audio settings
-- Output: complete user flow
-- Acceptance: کاربر از browser launch تا ورود به TDM مسیر کامل داشته باشد.
-
-## Phase 8 — Optimization & Release
+- main menu، host/join، player list، character/loadout entry، controls، graphics و audio settings.
 
 ### EM-24 — Client/Server Profiling & Optimization
 - Owner: فقیه
-- Area: cross-cutting
 - Dependencies: EM-21, EM-20, EM-23
-- Scope:
-  - FPS/GPU/CPU/memory profiling
-  - server tick profiling
-  - bandwidth profiling
-  - LOD/culling/texture optimization
-  - snapshot optimization
-  - MVP performance budgets
-- Output: measured performance baseline
-- Acceptance: bottleneckهای اصلی اندازه‌گیری و موارد مهم بهینه شده باشند.
+- GPU/CPU profiling، memory، network، LOD/culling/instancing، asset compression و loading.
+
+## Phase 9 — Release
 
 ### EM-25 — End-to-End MVP Hardening & Release
 - Owner: سید
-- Area: cross-cutting
 - Dependencies: EM-22, EM-23, EM-24
-- Scope:
-  - clean checkout/build
-  - startup flow
-  - 2-player LAN
-  - bot-filled TDM
-  - disconnect/reconnect validation
-  - invalid-input validation با نفر ۲
-  - README/runbook/release checklist
-- Output: MVP release candidate
-- Acceptance: Clone → Start → LAN → Complete TDM بدون intervention دستی خارج از runbook.
+- clean checkout، build/startup، 2-player LAN، bot TDM، reconnect، invalid-input validation، documentation و release checklist.
 
-# Dependency Order
+## Critical Path
 
-## Initial gate
+```text
 EM-01
-
-## Parallel foundation
-EM-02
-EM-03
-EM-08
-
-## FPS/server convergence
-EM-04 → EM-05 + EM-06 → EM-07
-
-## Greybox
-EM-07 + EM-08 → EM-09 → EM-10
-
-## Combat/character
-EM-05 → EM-11
-EM-06 + EM-04 → EM-12
-EM-02 + EM-05 → EM-13
-EM-11 + EM-12 + EM-13 → EM-14
-
-## Multiplayer
-EM-03 + EM-04 + EM-06 → EM-15
-EM-02 + EM-04 + EM-15 → EM-16
-EM-12 + EM-15 + EM-16 → EM-17
-
-## First complete gameplay slice
-EM-10 + EM-17 → EM-18
-EM-14 + EM-16 + EM-18 → EM-19
-EM-10 + EM-12 + EM-18 → EM-20
-
-## Final content
-EM-08 + EM-09 + EM-10 → EM-21
-EM-11 + EM-13 + EM-21 → EM-22
-
-## Product and release
-EM-15 + EM-18 + EM-19 → EM-23
-EM-21 + EM-20 + EM-23 → EM-24
-EM-22 + EM-23 + EM-24 → EM-25
-
-# Critical Path
-
-EM-01 → EM-03 → EM-04 → EM-06 → EM-15 → EM-16 → EM-17 → EM-18 → EM-23 → EM-24 → EM-25
-
-این Critical Path زمان‌بندی نیست؛ فقط dependencyهای blocking را نشان می‌دهد.
-
-# Team Ownership
-
-## سید — Client / Core / UX
-- EM-01, EM-02, EM-05, EM-11, EM-14, EM-16, EM-19, EM-23, EM-25
-- حوزه: Three.js client، FPS controller، weapon presentation، character/loadout UI، network client، HUD، menu/lobby client و release integration.
-
-## خلوصی — Server / Networking / Combat
-- EM-03, EM-04, EM-06, EM-07, EM-12, EM-15, EM-17, EM-18
-- حوزه: FastAPI، protocol، server simulation، physics validation، authoritative combat، WebSocket/LAN و TDM state machine.
-
-## ابولفضل — Mansion / Characters / Audio
-- EM-08, EM-09, EM-13, EM-21, EM-22
-- حوزه: reference processing، mansion greybox، character assets/animation، final mansion asset و audio.
-
-## فقیه — AI / Gameplay Infrastructure / Performance
-- EM-10, EM-20, EM-24
-- حوزه: map gameplay metadata، bot navigation/AI و profiling/optimization.
-
-## کمینه‌سازی تداخل
-- سید و خلوصی فقط در Client/Server contracts و integrationهای مشخص به هم وابسته‌اند.
-- ابولفضل مالک asset pipeline است و وارد server gameplay نمی‌شود.
-- فقیه navigation/bot/performance را مستقل نگه می‌دارد و خروجی map metadata را مصرف می‌کند.
-- هیچ Task دو Owner ندارد؛ integration فقط از طریق dependencyهای ثبت‌شده انجام می‌شود.
-
-# MVP Gate
-
-MVP فقط زمانی Done است که:
-1. یک Mansion قابل بازی وجود داشته باشد.
-2. دو team وجود داشته باشند.
-3. Rifle و Pistol وجود داشته باشند.
-4. حداقل دو Character قابل انتخاب باشند.
-5. LAN multiplayer کار کند.
-6. Bot وجود داشته باشد.
-7. Damage/Death/Respawn authoritative باشد.
-8. TDM از Lobby تا Results کامل اجرا شود.
-9. HUD و Audio پایه وجود داشته باشند.
-10. پروژه از checkout تمیز قابل اجرا باشد.
+  ├─ EM-26
+  │    ├─ EM-08 ─ EM-09 ─ EM-10 ─ EM-21
+  │    └─ EM-13
+  └─ EM-03 ─ EM-04 ─ EM-06 ─ EM-15 ─ EM-16 ─ EM-17 ─ EM-18
+                                             │
+EM-02 ─ EM-05 ───────────────────────────────┤
+                                             ▼
+                                  EM-19 / EM-20 / EM-23
+                                             │
+                                  EM-22 / EM-24 ─ EM-25
+```

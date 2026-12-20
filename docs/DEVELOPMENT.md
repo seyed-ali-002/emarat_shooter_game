@@ -1,49 +1,48 @@
 # Development Conventions
 
-## Repository ownership
+## Repository Ownership
 
-- `src/client/` — browser-side gameplay, rendering and presentation.
-- `src/server/` — authoritative server-side simulation and transport.
-- `src/shared/` — contracts shared by client and server.
-- `assets/reference/` — source/reference media; never treated as runtime assets.
-- `assets/{characters,maps,weapons}/` — processed/runtime-ready game assets.
-- `assets/generated/`, `assets/build/`, `assets/cache/` — generated data and are ignored by Git.
-- `public/` — static browser resources that are intentionally served by the client.
-- `scripts/` — repeatable project automation.
-- `tests/` — future client/server/shared test suites.
+- `src/client/` — browser gameplay, rendering and presentation.
+- `src/server/` — authoritative server simulation and transport.
+- `src/shared/` — client/server contracts.
+- `assets/reference/` — original/reference media.
+- `assets/blender/` — editable Blender production sources.
+- `assets/{maps,characters,weapons}/` — validated runtime assets.
+- `assets/generated/` — generated data, renders, bakes and caches.
+- `scripts/blender/` — reproducible Blender/MCP tooling.
+- `tools/blender-mcp/` — local MCP installation; upstream source and virtualenv are ignored.
 
-## Environment conventions
+## Blender Conventions
 
-Copy `.env.example` to `.env` for local configuration. `.env` is ignored and must never contain committed secrets.
+- Use meters and real-world scale.
+- Apply transforms before runtime export unless an intentional exception is documented.
+- Use explicit collections for source, collision, LOD and export objects.
+- Prefix collision meshes consistently with `UCX_` where a collision naming contract requires it; otherwise keep collision collections separate and document the runtime importer contract.
+- Keep first-person weapon presentation separate from world weapon meshes when their geometry differs materially.
+- Use stable asset IDs that do not depend on localized object names.
+- Never place gameplay damage, ammo or authoritative movement values inside Blender as the source of truth.
 
-### Server variables
+## Blender MCP
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `HOST` | `0.0.0.0` | Server bind address |
-| `PORT` | `8000` | HTTP/WebSocket server port |
-| `LOG_LEVEL` | `INFO` | Server log level |
-| `SERVER_TICK_RATE` | `60` | Target simulation tick rate |
+Setup:
 
-### Client variables
+```bash
+./scripts/blender/setup_mcp.sh
+```
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `VITE_SERVER_HOST` | `localhost` | Game server hostname/IP |
-| `VITE_SERVER_PORT` | `8000` | Game server port |
-| `VITE_SERVER_PROTOCOL` | `ws` | WebSocket protocol |
+Start Blender with the bridge:
 
-Vite exposes only variables prefixed with `VITE_` to browser code. Never put secrets in `VITE_*` variables.
+```bash
+./scripts/blender/start.sh
+```
 
-## Package conventions
+The bridge starts the Blender add-on on `127.0.0.1:9876`.
 
-### Client
+Codex MCP configuration is maintained in the local Codex configuration and points to the project's isolated Python 3.12 environment.
 
-TypeScript uses strict mode and ES modules. Browser dependencies belong in `dependencies`; build/type tooling belongs in `devDependencies`.
+## Environment
 
-### Server
-
-Python targets 3.12. Runtime dependencies are declared in `pyproject.toml` and mirrored in `requirements.txt` for simple container installation.
+Copy `.env.example` to `.env`. `.env` is ignored and must never contain committed secrets.
 
 ## Commands
 
@@ -53,29 +52,33 @@ Python targets 3.12. Runtime dependencies are declared in `pyproject.toml` and m
 | `make client` | Run Vite development server |
 | `make server` | Run FastAPI development server |
 | `make build` | Build browser client |
-| `make check` | Run foundation checks |
-| `make up` | Build/start production-like containers |
+| `make check` | Foundation checks |
+| `make up` | Start production-like containers |
 | `make down` | Stop containers |
 | `make logs` | Follow container logs |
 | `make status` | Show container status |
-| `make clean` | Remove local generated build/cache files |
+| `make clean` | Remove generated client build/cache files |
+| `./scripts/blender/setup_mcp.sh` | Install/update Blender MCP toolchain |
+| `./scripts/blender/start.sh` | Launch Blender with MCP bridge |
 
-## Docker conventions
+## Asset Workflow
 
-- `Dockerfile.client` builds the browser bundle and serves it with nginx.
-- `Dockerfile.server` runs the FastAPI server.
-- `docker-compose.yml` is the production-like local stack.
-- `docker-compose.dev.yml` is the hot-reload development stack.
-- LAN access is provided by binding the published ports to the host interfaces.
+```text
+Reference → Blender Blockout → Gameplay Review → Production Model
+→ UV/PBR → Bake → Collision/LOD → GLB Export → Three.js Validation
+```
 
-## Git conventions
+Do not skip the gameplay review gate for the mansion blockout.
 
-Keep commits focused and use the task ID when useful, for example:
+## Git Conventions
+
+Keep commits focused and include task IDs when useful:
 
 ```text
 feat(EM-02): bootstrap three.js client
+feat(EM-26): add blender mcp toolchain
+feat(EM-21): add mansion runtime asset
 fix(EM-05): correct grounded movement
-chore(EM-01): update foundation conventions
 ```
 
-Do not commit `.env`, dependency caches, build output, generated assets or local IDE state.
+Do not commit `.env`, dependency caches, Blender MCP virtualenv/upstream checkout, build output or `.blend1` recovery files.
