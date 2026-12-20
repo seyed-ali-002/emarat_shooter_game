@@ -201,6 +201,13 @@ Performance / Visual Review
 
 ## Character Pipeline
 
+### Ready-Made First Policy
+
+For the MVP character roster, prefer production-ready humanoid packs over custom facial modeling. The current selected pack provides three rigged characters with a shared 65-bone rig and 2.0 m height. No face or body customization is applied.
+
+The local setup is reproducible with `make characters-setup`. Raw source files remain ignored because the selected pack allows game use but prohibits raw redistribution.
+
+
 ```text
 Reference
   ↓

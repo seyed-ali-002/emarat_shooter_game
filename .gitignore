@@ -64,3 +64,15 @@ test-results/
 /tools/blender-mcp/.venv/
 /tools/blender-mcp/upstream/
 /tools/blender-mcp/*.log
+
+# Local MPFB installation and downloaded asset-pack archives
+/tools/mpfb2/
+/tools/mpfb-assets/
+
+# Local ready-made character source assets (license forbids raw redistribution)
+/tools/ready-made-characters/
+/assets/characters/ready-made/
+/assets/blender/characters/ready-made/
+
+# Temporary Blender export/cache directories
+/assets/blender/characters/*_export/
